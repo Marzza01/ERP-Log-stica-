@@ -18,7 +18,7 @@ public sealed class FinanceDbContextFactory : IDesignTimeDbContextFactory<Financ
             ?? "Host=127.0.0.1;Port=5432;Database=marketplaceerp_design_time;Username=postgres;Password=not-used";
 
         var options = new DbContextOptionsBuilder<FinanceDbContext>()
-            .UseNpgsql(connectionString)
+            .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", "finance"))
             .Options;
 
         return new FinanceDbContext(options);
