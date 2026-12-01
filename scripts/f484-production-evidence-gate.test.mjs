@@ -91,4 +91,10 @@ for (const alreadyVerified of [
   'release evidence expired',
   'release evidence from the future'
 ]) assert.ok(!verified.missing.includes(alreadyVerified), alreadyVerified);
+const releaseWorkflow = readFileSync(
+  new URL('../.github/workflows/erp-production-release-gate.yml',import.meta.url),'utf8');
+assert.ok(releaseWorkflow.includes('NEON_TARGET_VERIFIED: ${{ vars.ERP_RELEASE_NEON_TARGET_VERIFIED }}'));
+assert.ok(releaseWorkflow.includes('NEON_BRANCH_PROTECTED: ${{ vars.ERP_RELEASE_NEON_BRANCH_PROTECTED }}'));
+assert.ok(releaseWorkflow.includes("fail 'Production Neon target is not independently verified'"));
+assert.ok(releaseWorkflow.includes("fail 'Production Neon Main branch is not protected'"));
 console.log('F484_PRODUCTION_EVIDENCE_GATE_PASS readOnly=true deploy=false');
