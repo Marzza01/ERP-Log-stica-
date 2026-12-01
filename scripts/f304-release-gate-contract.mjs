@@ -43,7 +43,7 @@ try {
     TARGET_ID: 'dpl_ABC123abc', TARGET_BRANCH: 'main',
     TARGET_ENVIRONMENT: 'production', TARGET_SHA: sha,
     APPROVED_SHA: sha, BACKEND_VERIFIED_SHA: sha, SCHEMA_VERIFIED_SHA: sha,
-    RECOVERY_VERIFIED_SHA: sha, MOCK_MAIN_SHA: sha, MOCK_GH_FAIL: '0', MOCK_HTTP_CODE: '200'
+    RECOVERY_VERIFIED_SHA: sha, NEON_TARGET_VERIFIED: 'true', NEON_BRANCH_PROTECTED: 'true', MOCK_MAIN_SHA: sha, MOCK_GH_FAIL: '0', MOCK_HTTP_CODE: '200'
   };
   function check(label, updates, exit, fragment) {
     const env = {...process.env, ...base, ...updates, PATH: tmp + path.delimiter + process.env.PATH};
@@ -55,7 +55,7 @@ try {
     count++;
     console.log('PASS ' + label);
   }
-  check('approved release', {}, 0, 'four release attestations validated');
+  check('approved release', {}, 0, 'six release attestations validated');
   check('wrong repository', {GITHUB_REPOSITORY:'Wrong/repo'}, 1, 'Unexpected GitHub repository');
   check('wrong project', {TARGET_PROJECT:'prj_other'}, 1, 'Unexpected Vercel project');
   check('preview denied', {TARGET_ENVIRONMENT:'preview'}, 1, 'Not a production deployment');
@@ -70,6 +70,10 @@ try {
   check('wrong Render', {BACKEND_VERIFIED_SHA:'b'.repeat(40)}, 1, 'Render production SHA not certified');
   check('missing Neon', {SCHEMA_VERIFIED_SHA:''}, 1, 'Neon migration/schema compatibility not certified');
   check('wrong Neon', {SCHEMA_VERIFIED_SHA:'b'.repeat(40)}, 1, 'Neon migration/schema compatibility not certified');
+  check('missing Neon target', {NEON_TARGET_VERIFIED:''}, 1, 'Production Neon target is not independently verified');
+  check('unverified Neon target', {NEON_TARGET_VERIFIED:'false'}, 1, 'Production Neon target is not independently verified');
+  check('missing Neon branch protection', {NEON_BRANCH_PROTECTED:''}, 1, 'Production Neon Main branch is not protected');
+  check('unprotected Neon branch', {NEON_BRANCH_PROTECTED:'false'}, 1, 'Production Neon Main branch is not protected');
   check('missing recovery', {RECOVERY_VERIFIED_SHA:''}, 1, 'Configuration/data recovery gate not certified');
   check('wrong recovery', {RECOVERY_VERIFIED_SHA:'b'.repeat(40)}, 1, 'Configuration/data recovery gate not certified');
   check('not ready', {MOCK_HTTP_CODE:'503'}, 1, 'Production API readiness returned HTTP 503');

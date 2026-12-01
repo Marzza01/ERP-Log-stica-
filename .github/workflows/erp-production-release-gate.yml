@@ -42,6 +42,8 @@ jobs:
           APPROVED_SHA: ${{ vars.ERP_RELEASE_APPROVED_SHA }}
           BACKEND_VERIFIED_SHA: ${{ vars.ERP_RELEASE_RENDER_SHA }}
           SCHEMA_VERIFIED_SHA: ${{ vars.ERP_RELEASE_NEON_SHA }}
+          NEON_TARGET_VERIFIED: ${{ vars.ERP_RELEASE_NEON_TARGET_VERIFIED }}
+          NEON_BRANCH_PROTECTED: ${{ vars.ERP_RELEASE_NEON_BRANCH_PROTECTED }}
           RECOVERY_VERIFIED_SHA: ${{ vars.ERP_RELEASE_RECOVERY_SHA }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -61,8 +63,10 @@ jobs:
           [[ -n "$APPROVED_SHA" && "$APPROVED_SHA" == "$TARGET_SHA" ]] || fail 'Missing explicit approval for this exact commit'
           [[ -n "$BACKEND_VERIFIED_SHA" && "$BACKEND_VERIFIED_SHA" == "$TARGET_SHA" ]] || fail 'Render production SHA not certified for this release'
           [[ -n "$SCHEMA_VERIFIED_SHA" && "$SCHEMA_VERIFIED_SHA" == "$TARGET_SHA" ]] || fail 'Neon migration/schema compatibility not certified for this release'
+          [[ "$NEON_TARGET_VERIFIED" == 'true' ]] || fail 'Production Neon target is not independently verified'
+          [[ "$NEON_BRANCH_PROTECTED" == 'true' ]] || fail 'Production Neon Main branch is not protected'
           [[ -n "$RECOVERY_VERIFIED_SHA" && "$RECOVERY_VERIFIED_SHA" == "$TARGET_SHA" ]] || fail 'Configuration/data recovery gate not certified for this release'
-          echo 'Exact commit, project, branch and four release attestations validated.'
+          echo 'Exact commit, project, branch and six release attestations validated.'
 
       - name: Confirm Production API readiness (additional smoke, not schema proof)
         shell: bash
@@ -84,6 +88,8 @@ jobs:
           APPROVED_SHA: ${{ vars.ERP_RELEASE_APPROVED_SHA }}
           BACKEND_VERIFIED_SHA: ${{ vars.ERP_RELEASE_RENDER_SHA }}
           SCHEMA_VERIFIED_SHA: ${{ vars.ERP_RELEASE_NEON_SHA }}
+          NEON_TARGET_VERIFIED: ${{ vars.ERP_RELEASE_NEON_TARGET_VERIFIED }}
+          NEON_BRANCH_PROTECTED: ${{ vars.ERP_RELEASE_NEON_BRANCH_PROTECTED }}
           RECOVERY_VERIFIED_SHA: ${{ vars.ERP_RELEASE_RECOVERY_SHA }}
         shell: bash
         run: |
@@ -96,6 +102,16 @@ jobs:
               exit 1
             else
               echo "$variable is configured (value withheld)"
+            fi
+          done
+          for variable in NEON_TARGET_VERIFIED NEON_BRANCH_PROTECTED; do
+            if [[ "${!variable}" == 'true' ]]; then
+              echo "$variable is true"
+            elif [[ -z "${!variable}" ]]; then
+              echo "::notice::$variable is not configured (production stays blocked)"
+            else
+              echo "::error::$variable must be true"
+              exit 1
             fi
           done
           echo 'Dry run only. No commit status, no migration and no promotion.'

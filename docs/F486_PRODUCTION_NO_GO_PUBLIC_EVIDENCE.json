@@ -1,12 +1,13 @@
 {
-  "mainSha": "8325ccec0bee1eaf30511f4c190804fcb073c769",
+  "mainSha": "981dea0f9e78de279d90c284aab4da6c085b04ad",
   "renderLiveSha": "77e9a16ea2b9d7d7cdd3c83c65bf9bb1b4e81d1d",
-  "vercelProductionSha": "e04c90696e59d86390216a8b51bf00e876cfebc5",
-  "renderBranch": "integracion/main-reconciliacion-20261102",
+  "vercelProductionSha": "981dea0f9e78de279d90c284aab4da6c085b04ad",
+  "renderBranch": "main",
   "vercelProductionBranch": "main",
   "gitMainProtected": true,
   "prodNeonTargetIndependentlyVerified": false,
-  "productionBackupRestoredToIsolatedDatabase": false,
+  "prodNeonBranchProtected": false,
+  "productionBackupRestoredToIsolatedDatabase": true,
   "renderSecretsRestorable": false,
   "vercelSecretsRestorable": false,
   "activeWritersQuiescedOrFenced": false,
@@ -14,8 +15,10 @@
   "paymentsRemainDisabled": false,
   "stagingDatabaseIndependent": true,
   "explicitOwnerProductionAuthorization": false,
-  "artifactId": "F486-read-only-observation-not-release-attestation",
-  "evidenceCapturedAtUtc": "",
+  "artifactId": "F486-observation-2026-12-01-F673-restore-3B7470ED",
+  "evidenceCapturedAtUtc": "2026-12-01T00:51:11Z",
   "productionBackendReachable": true,
-  "productionFrontendReachable": false
+  "productionFrontendReachable": true,
+  "backupEvidence": "F673 fresh Neon Main backup restored to isolated local PostgreSQL; archive SHA256 3B7470ED283806CD52D9E04FCF7E3BF39E6B5F73F961E4C24F8DE891290E4766",
+  "observation": "Read-only provider observation; Render production SHA remains behind main and Neon Main default branch is unprotected. No DDL, secret recovery, writer fencing, rollback approval, payment attestation or owner production authorization."
 }
