@@ -66,9 +66,26 @@ assert.equal(evaluate({}).status,'NO_GO');
 
 const observedFromConnectedProviders = JSON.parse(
   readFileSync(new URL('../docs/F486_PRODUCTION_NO_GO_PUBLIC_EVIDENCE.json',import.meta.url),'utf8'));
-const verified = evaluate(observedFromConnectedProviders);
+const verified = evaluateReleaseEvidence(
+  observedFromConnectedProviders,
+  new Date(observedFromConnectedProviders.evidenceCapturedAtUtc));
 assert.equal(verified.status,'NO_GO');
-assert.ok(verified.missing.some(x=>x.includes('Render SHA')));
-assert.ok(verified.missing.some(x=>x.includes('Vercel public alias SHA')));
-assert.ok(verified.missing.some(x=>x.includes('Render production branch')));
+assert.ok(verified.missing.includes('Render SHA does not equal main'));
+for (const blocker of [
+  'prodNeonTargetIndependentlyVerified',
+  'renderSecretsRestorable',
+  'vercelSecretsRestorable',
+  'activeWritersQuiescedOrFenced',
+  'rollbackRunbookValidated',
+  'paymentsRemainDisabled',
+  'explicitOwnerProductionAuthorization'
+]) assert.ok(verified.missing.includes(blocker), blocker);
+for (const alreadyVerified of [
+  'Render production branch must be main',
+  'Vercel public production alias must be main',
+  'Vercel public alias SHA does not equal main',
+  'both production health checks required',
+  'release evidence expired',
+  'release evidence from the future'
+]) assert.ok(!verified.missing.includes(alreadyVerified), alreadyVerified);
 console.log('F484_PRODUCTION_EVIDENCE_GATE_PASS readOnly=true deploy=false');
