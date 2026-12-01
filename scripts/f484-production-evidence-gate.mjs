@@ -29,6 +29,7 @@ export function evaluateReleaseEvidence(evidence, now = new Date()) {
     ['vercelProductionSha', sha.test(evidence.vercelProductionSha ?? '')],
     ['gitMainProtected', yes(evidence.gitMainProtected)],
     ['prodNeonTargetIndependentlyVerified', yes(evidence.prodNeonTargetIndependentlyVerified)],
+    ['prodNeonBranchProtected', yes(evidence.prodNeonBranchProtected)],
     ['productionBackupRestoredToIsolatedDatabase', yes(evidence.productionBackupRestoredToIsolatedDatabase)],
     ['renderSecretsRestorable', yes(evidence.renderSecretsRestorable)],
     ['vercelSecretsRestorable', yes(evidence.vercelSecretsRestorable)],

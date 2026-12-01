@@ -8,6 +8,7 @@ const pass={
   mainSha:sha, renderLiveSha:sha, vercelProductionSha:sha,
   renderBranch:'main',vercelProductionBranch:'main',
   gitMainProtected:true,prodNeonTargetIndependentlyVerified:true,
+  prodNeonBranchProtected:true,
   productionBackupRestoredToIsolatedDatabase:true,
   renderSecretsRestorable:true,vercelSecretsRestorable:true,
   activeWritersQuiescedOrFenced:true,rollbackRunbookValidated:true,
@@ -35,6 +36,7 @@ for(const [key,value] of [
   ['renderBranch','integracion/main-reconciliacion-20261102'],
   ['vercelProductionBranch','development'],
   ['prodNeonTargetIndependentlyVerified',false],
+  ['prodNeonBranchProtected',false],
   ['productionBackupRestoredToIsolatedDatabase',false],
   ['renderSecretsRestorable',false],
   ['vercelSecretsRestorable',false],
@@ -73,6 +75,7 @@ assert.equal(verified.status,'NO_GO');
 assert.ok(verified.missing.includes('Render SHA does not equal main'));
 for (const blocker of [
   'prodNeonTargetIndependentlyVerified',
+  'prodNeonBranchProtected',
   'renderSecretsRestorable',
   'vercelSecretsRestorable',
   'activeWritersQuiescedOrFenced',

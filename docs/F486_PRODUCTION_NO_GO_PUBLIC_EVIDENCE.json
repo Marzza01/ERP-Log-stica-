@@ -6,6 +6,7 @@
   "vercelProductionBranch": "main",
   "gitMainProtected": true,
   "prodNeonTargetIndependentlyVerified": false,
+  "prodNeonBranchProtected": false,
   "productionBackupRestoredToIsolatedDatabase": true,
   "renderSecretsRestorable": false,
   "vercelSecretsRestorable": false,
@@ -15,9 +16,9 @@
   "stagingDatabaseIndependent": true,
   "explicitOwnerProductionAuthorization": false,
   "artifactId": "F486-observation-2026-12-01-F673-restore-3B7470ED",
-  "evidenceCapturedAtUtc": "2026-12-01T00:47:04Z",
+  "evidenceCapturedAtUtc": "2026-12-01T00:51:11Z",
   "productionBackendReachable": true,
   "productionFrontendReachable": true,
   "backupEvidence": "F673 fresh Neon Main backup restored to isolated local PostgreSQL; archive SHA256 3B7470ED283806CD52D9E04FCF7E3BF39E6B5F73F961E4C24F8DE891290E4766",
-  "observation": "Read-only provider observation; Render production SHA remains behind main. No DDL, secret recovery, writer fencing, rollback approval, payment attestation or owner production authorization."
+  "observation": "Read-only provider observation; Render production SHA remains behind main and Neon Main default branch is unprotected. No DDL, secret recovery, writer fencing, rollback approval, payment attestation or owner production authorization."
 }
