@@ -117,7 +117,13 @@ public sealed class OrdenEvaluacionPostgresTests
         }
 
         var firstKey = Guid.NewGuid().ToString();
+        var invalidAddress = Request() with { DireccionEntrega = null };
+        Assert.Equal(400, (await Assert.ThrowsAsync<EvaluacionOrdenException>(() =>
+            Create(invalidAddress, Guid.NewGuid().ToString()))).StatusCode);
+
         var first = await Create(Request(), firstKey);
+        var normalizedAddress = Request() with { DireccionEntrega = " Entrega sintética " };
+        Assert.Equal(first.Id, (await Create(normalizedAddress, firstKey)).Id);
         Assert.Equal(61.50m, first.MontoTotal); Assert.All(first.Items, i => Assert.Equal(25m, i.PrecioUnitario));
         Assert.Equal(first.Id, (await Create(Request(), firstKey)).Id);
         var recoveredFirst = await Lookup(Request(), firstKey);

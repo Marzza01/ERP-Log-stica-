@@ -119,16 +119,20 @@ public sealed class OrdenEvaluacionService(
     {
         ValidateRecoveryTarget();
         ValidateOperationIdentity(actor, key);
-        if (request is null || request.CompradorId == Guid.Empty || request.VendedorId == Guid.Empty ||
+        if (request is null)
+            throw new EvaluacionOrdenException(400, "Solicitud original inválida para recuperación.");
+
+        var deliveryAddress = request.DireccionEntrega;
+        if (request.CompradorId == Guid.Empty || request.VendedorId == Guid.Empty ||
             !Enum.IsDefined(request.TipoCliente) || request.Items is null ||
             request.Items.Count is < 1 or > 20 || request.Items.Any(i => i is null ||
                 i.ProductoId == Guid.Empty || i.Cantidad is < 1 or > 10000) ||
             request.Items.Select(i => i.ProductoId).Distinct().Count() != request.Items.Count ||
-            string.IsNullOrWhiteSpace(request.DireccionEntrega) || request.DireccionEntrega.Length > 500 ||
+            string.IsNullOrWhiteSpace(deliveryAddress) || deliveryAddress.Length > 500 ||
             (request.CostoEnvio.HasValue && request.CostoEnvio != 5m))
             throw new EvaluacionOrdenException(400, "Solicitud original inválida para recuperación.");
 
-        var expectedHash = ComputePayloadHash(request);
+        var expectedHash = ComputePayloadHash(request, deliveryAddress);
         var operationKey = ComputeOperationKey(actor, key);
         var previous = await finance.Ordenes.AsNoTracking()
             .Where(o => o.IdempotencyKey == operationKey)
@@ -156,12 +160,12 @@ public sealed class OrdenEvaluacionService(
     private static string ComputeOperationKey(Guid actor, string key) =>
         "OMS:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(actor + ":" + key)));
 
-    private static string ComputePayloadHash(CrearOrdenRequest request)
+    private static string ComputePayloadHash(CrearOrdenRequest request, string deliveryAddress)
     {
         var normalized = new
         {
             request.CompradorId, request.VendedorId, request.TipoCliente,
-            DireccionEntrega = request.DireccionEntrega.Trim(),
+            DireccionEntrega = deliveryAddress.Trim(),
             Items = request.Items.OrderBy(i => i.ProductoId).Select(i => new { i.ProductoId, i.Cantidad })
         };
         return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(normalized)));
@@ -172,16 +176,17 @@ public sealed class OrdenEvaluacionService(
     {
         ValidateTarget();
         ValidateOperationIdentity(actor, key);
+        var deliveryAddress = request.DireccionEntrega;
         if (request.CompradorId == Guid.Empty || request.VendedorId == Guid.Empty ||
             !Enum.IsDefined(request.TipoCliente) || request.Items is null ||
             request.Items.Count is < 1 or > 20 || request.Items.Any(i => i is null ||
                 i.ProductoId == Guid.Empty || i.Cantidad is < 1 or > 10000) ||
             request.Items.Select(i => i.ProductoId).Distinct().Count() != request.Items.Count ||
-            string.IsNullOrWhiteSpace(request.DireccionEntrega) || request.DireccionEntrega.Length > 500 ||
+            string.IsNullOrWhiteSpace(deliveryAddress) || deliveryAddress.Length > 500 ||
             (request.CostoEnvio.HasValue && request.CostoEnvio != 5m))
             throw new EvaluacionOrdenException(400, "Comprador, vendedor, dirección o líneas inválidos.");
 
-        var hash = ComputePayloadHash(request);
+        var hash = ComputePayloadHash(request, deliveryAddress);
         var operationKey = ComputeOperationKey(actor, key);
 
         var originalConnection = catalog.Database.GetDbConnection();
@@ -211,7 +216,7 @@ public sealed class OrdenEvaluacionService(
             {
                 Id = Guid.NewGuid(), CompradorId = request.CompradorId, VendedorId = request.VendedorId,
                 IdempotencyKey = operationKey, CheckoutPayloadHash = hash, TipoCliente = request.TipoCliente,
-                DireccionEntrega = request.DireccionEntrega.Trim(), CostoEnvio = 5m,
+                DireccionEntrega = deliveryAddress.Trim(), CostoEnvio = 5m,
                 TipoComprobante = request.TipoCliente == TipoCliente.B2B ? "CreditoFiscalCCF" : "FacturaConsumidorFinal",
                 CondicionPago = "EvaluacionSinPago", Estado = EstadoOrden.Pendiente
             };
